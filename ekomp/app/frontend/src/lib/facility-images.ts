@@ -71,11 +71,20 @@ export function facilityGallery(facility: Facility): GalleryImage[] {
   return (GALLERY_BY_SLUG[facility.slug] ?? []).filter((g) => g.src !== hero);
 }
 
+/**
+ * Tesis sayfasının üst bandında gösterilecek görsel: ana görselden farklı olması için galerinin ilk fotoğrafı,
+ * yoksa ana görsel. (Üst band istemci tarafında tesis kaydını bilmez, bu yüzden yalnızca varsayılan görsellerden seçer.)
+ */
+export function facilityBannerImage(slug: string): string | undefined {
+  const hero = IMAGE_BY_SLUG[slug];
+  return (GALLERY_BY_SLUG[slug] ?? []).find((g) => g.src !== hero)?.src ?? hero;
+}
+
 /** Ana görselin altına yazılacak kısa açıklama (yalnızca varsayılan fotoğraflar için). */
 const HERO_CAPTION: Record<string, { tr: string; en: string }> = {
   "yuzme-havuzu": { tr: "Çok kulvarlı olimpik yüzme havuzu", en: "Multi-lane Olympic swimming pool" },
   "futbol-sahalari": { tr: "Futbol sahalarının havadan görünümü", en: "Aerial view of the football pitches" },
-  "buz-curling-arenasi": { tr: "Spor salonu kompleksinin dış cephesi", en: "Exterior of the sports hall complex" },
+  "buz-curling-arenasi": { tr: "Curling salonu: buz pistleri ve tribünler", en: "The curling hall: ice sheets and stands" },
   "dovus-sporlari-tohm": { tr: "Minder üzerinde güreş müsabakası", en: "A wrestling bout on the mat" },
   "atletizm-kros": { tr: "Kırmızı tartan atletizm pisti", en: "Red-surface athletics track" },
   "salon-sporlari": { tr: "Çok amaçlı spor salonu", en: "Multi-purpose sports hall" },

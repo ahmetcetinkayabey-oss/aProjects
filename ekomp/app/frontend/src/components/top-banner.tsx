@@ -7,6 +7,7 @@ import type { DictKey } from "@/lib/dictionary";
 import { pick, useLocale } from "@/lib/i18n";
 import { OptImg } from "@/components/opt-img";
 import { assetUrl } from "@/lib/api";
+import { facilityBannerImage } from "@/lib/facility-images";
 
 const SLIDE_SLOTS = [1, 2, 3, 4, 5, 6];
 
@@ -55,6 +56,14 @@ export function TopBanner() {
     return () => clearInterval(timer);
   }, [slideCount]);
 
+  // Alt sayfalarda her sayfa kendi üst görselini gösterir (panelden: "Alt sayfa üst görselleri"); tesis sayfaları kendi galerisinden.
+  const parts = pathname.split("/").filter(Boolean);
+  const seg = parts[0] ?? "";
+  const pageSrc =
+    (seg === "tesisler" && parts[1] ? slideSrc(facilityBannerImage(parts[1]) ?? "") : null) ?? slideSrc(c(`hero.page.${seg}.src`));
+  const visible = isHome ? SLIDES : pageSrc ? [{ src: pageSrc, text: c(`hero.page.${seg}.alt`) }] : SLIDES.slice(0, 1);
+  const shownActive = isHome ? active : 0;
+
   const rawTitle = SUB_TITLES[`/${pathname.split("/")[1] ?? ""}`];
   const subTitle = rawTitle?.includes(".") ? t(rawTitle as DictKey) : rawTitle;
 
@@ -66,7 +75,7 @@ export function TopBanner() {
       }`}
     >
       <div className="hero-drift absolute inset-0">
-      {SLIDES.map((slide, index) => (index > 0 && !extraSlides ? null : (
+      {visible.map((slide, index) => (index > 0 && !extraSlides ? null : (
         <OptImg
           key={slide.src}
           src={slide.src}
@@ -74,9 +83,9 @@ export function TopBanner() {
           fetchPriority={index === 0 ? "high" : "low"}
           sizes="100vw"
           alt={slide.text}
-          aria-hidden={index !== active}
+          aria-hidden={index !== shownActive}
           className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-1000 ${
-            index === active ? "animate-kenburns opacity-100" : "opacity-0"
+            index === shownActive ? "animate-kenburns opacity-100" : "opacity-0"
           }`}
         />
       )))}
