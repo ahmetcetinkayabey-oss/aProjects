@@ -24,6 +24,7 @@ import { AdminAuthService } from './admin-auth.service.js';
 import { AdminGuard } from './admin.guard.js';
 import {
   ChangePasswordDto,
+  AiReviewDto,
   AiTextDto,
   LoginDto,
   MailSettingsDto,
@@ -40,8 +41,11 @@ import { CreateNewsDto, UpdateNewsDto } from '../news/news.dto.js';
 import { ReservationsService } from '../reservations/reservations.service.js';
 import { NotificationsService } from '../notifications/notifications.service.js';
 import { ContentService } from '../content/content.service.js';
+import { MediaService } from '../media/media.service.js';
+import { HotelsService } from '../hotels/hotels.service.js';
 import { UpsertContentDto } from '../content/content.dto.js';
 import { AiService } from '../ai/ai.service.js';
+import { ReviewService } from '../ai/review.service.js';
 import { FeedbackService } from '../feedback/feedback.service.js';
 import { UpdateFeedbackDto } from '../feedback/feedback.dto.js';
 import {
@@ -71,8 +75,11 @@ export class AdminController {
     private readonly news: NewsService,
     private readonly feedback: FeedbackService,
     private readonly content: ContentService,
+    private readonly media: MediaService,
+    private readonly hotels: HotelsService,
     private readonly notifications: NotificationsService,
     private readonly ai: AiService,
+    private readonly review: ReviewService,
   ) {}
 
   @Post('login')
@@ -99,12 +106,25 @@ export class AdminController {
     return { text: await this.ai.transform(dto.action, dto.text) };
   }
 
+  @Post('ai/review')
+  @UseGuards(AdminGuard)
+  @HttpCode(200)
+  aiReview(@Body() dto: AiReviewDto) {
+    return this.review.review(dto.name, dto.code);
+  }
+
   @Get('me')
   @UseGuards(AdminGuard)
-  async me(@Req() req: AdminRequest) {
+  async me(@Req() req: AdminRequest & { principal?: { kind: string; permissions: Set<string> } }) {
+    const principal = req.principal;
+    const isLegacyAdmin = !principal || principal.kind === 'admin';
     return {
       username: req.adminUser,
-      defaultPassword: await this.auth.usesDefaultPassword(req.adminUser),
+      kind: isLegacyAdmin ? 'admin' : 'user',
+      // Eski yönetici hesabı tüm izinlere sahiptir; panel menüsü bu listeye göre süzülür.
+      all: isLegacyAdmin,
+      permissions: isLegacyAdmin ? [] : [...principal.permissions],
+      defaultPassword: isLegacyAdmin ? await this.auth.usesDefaultPassword(req.adminUser) : false,
     };
   }
 
@@ -196,7 +216,7 @@ export class AdminController {
   @Get('content')
   @UseGuards(AdminGuard)
   listContent() {
-    return this.content.asMap();
+    return this.content.asAdminMap();
   }
 
   @Put('content/:key')
@@ -210,6 +230,33 @@ export class AdminController {
   @HttpCode(204)
   resetContent(@Param('key', ContentKeyPipe) key: string) {
     return this.content.reset(key);
+  }
+
+  @Delete('content/:key/draft')
+  @UseGuards(AdminGuard)
+  @HttpCode(204)
+  discardContentDraft(@Param('key', ContentKeyPipe) key: string) {
+    return this.content.discardDraft(key);
+  }
+
+  // --- Anlaşmalı oteller ---
+  @Get('hotels')
+  @UseGuards(AdminGuard)
+  listHotels() {
+    return this.hotels.asMap();
+  }
+
+  @Put('hotels/:slug')
+  @UseGuards(AdminGuard)
+  saveHotel(@Param('slug') slug: string, @Body() body: unknown) {
+    return this.hotels.upsert(slug, body);
+  }
+
+  @Delete('hotels/:slug')
+  @UseGuards(AdminGuard)
+  @HttpCode(204)
+  resetHotel(@Param('slug') slug: string) {
+    return this.hotels.reset(slug);
   }
 
   // --- Tesisler ---
@@ -291,6 +338,27 @@ export class AdminController {
     if (!hasImageSignature(file.buffer)) {
       throw new BadRequestException('Dosya geçerli bir görsel değil.');
     }
-    return { url: await storeImage(file.buffer, file.mimetype) };
+    const url = await storeImage(file.buffer, file.mimetype);
+    await this.media.record({
+      url,
+      name: Buffer.from(file.originalname, 'latin1').toString('utf8'),
+      mimeType: file.mimetype,
+      size: file.size,
+    });
+    return { url };
+  }
+
+  // --- Medya kütüphanesi ---
+  @Get('media')
+  @UseGuards(AdminGuard)
+  listMedia() {
+    return this.media.list();
+  }
+
+  @Delete('media/:id')
+  @UseGuards(AdminGuard)
+  @HttpCode(204)
+  removeMedia(@Param('id', ParseUUIDPipe) id: string) {
+    return this.media.remove(id);
   }
 }

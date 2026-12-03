@@ -3,11 +3,21 @@ import { NEWS_ITEMS, type NewsItem } from "./site";
 import type { ContentOverrides } from "./i18n";
 import type { CreateReservationInput, Facility } from "./types";
 
-if (process.env.NODE_ENV === "production" && !process.env.NEXT_PUBLIC_API_URL) {
-  throw new Error("NEXT_PUBLIC_API_URL tanımlı değil (Vercel > Environment Variables).");
+/**
+ * API adresi. Ayrı bir API adresi verilmişse (NEXT_PUBLIC_API_URL: yerel/ağ/tünel) o kullanılır.
+ * Vercel çoklu servis kurulumunda ise tarayıcı aynı alan adından "/api" ister; sunucu tarafı
+ * (SSR) backend'i Vercel'in bağladığı BACKEND_URL ile çağırır.
+ */
+const PUBLIC_API_URL =
+  process.env.NEXT_PUBLIC_API_URL ?? (process.env.NODE_ENV === "production" ? "/api" : "http://localhost:3001/api");
+function serverApiUrl(): string | null {
+  const base = process.env.BACKEND_URL;
+  if (typeof window !== "undefined" || !base || process.env.NEXT_PUBLIC_API_URL) return null;
+  return `${base.replace(/\/+$/, "")}/api`;
 }
-export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001/api";
-const API_ORIGIN = API_URL.replace(/\/api\/?$/, "");
+export const API_URL = serverApiUrl() ?? PUBLIC_API_URL;
+// "/api" göreli ise yüklenen görseller de aynı alan adından ("/uploads/...") gelir.
+const API_ORIGIN = PUBLIC_API_URL.replace(/\/api\/?$/, "");
 
 /** Yönetim panelinden yüklenen görseller (/uploads/...) backend'den servis edilir. */
 export function assetUrl(url?: string | null): string | undefined {
@@ -16,6 +26,8 @@ export function assetUrl(url?: string | null): string | undefined {
 }
 
 async function getJson<T>(path: string, fallback: T, tags?: string[]): Promise<T> {
+  // Sunucuda göreli ("/api") adres çözülemez (derleme sırasında BACKEND_URL de yoktur): beklemeden yedek veri.
+  if (typeof window === "undefined" && API_URL.startsWith("/")) return fallback;
   try {
     const res = await fetch(`${API_URL}${path}`, { next: { revalidate: 60, tags } });
     if (!res.ok) return fallback;
@@ -28,6 +40,11 @@ async function getJson<T>(path: string, fallback: T, tags?: string[]): Promise<T
 /** Yönetim panelinden değiştirilmiş site metinleri (panel kaydedince önbellek "content" etiketiyle hemen yenilenir). */
 export function getContent(): Promise<ContentOverrides> {
   return getJson<ContentOverrides>("/content", {}, ["content"]);
+}
+
+/** Yönetim panelinde düzenlenmiş otel bilgileri (slug -> otel). Boşsa lib/hotels.ts varsayılanı kullanılır. */
+export function getHotelOverrides(): Promise<Record<string, unknown>> {
+  return getJson<Record<string, unknown>>("/hotels", {}, ["hotels"]);
 }
 
 export function getFacilities(): Promise<Facility[]> {

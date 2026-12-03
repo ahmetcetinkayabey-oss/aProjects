@@ -8,12 +8,14 @@ import { PageTitle } from "@/components/page-title";
 import { LocationSection } from "@/components/location-section";
 import { ReservationCta } from "@/components/reservation-cta";
 import { C, L } from "@/components/t";
-import { HOTELS, hotelCover } from "@/lib/hotels";
+import { getHotels } from "@/lib/hotels-data";
+import { hotelCover } from "@/lib/hotels";
 
 export const generateMetadata = (): Promise<Metadata> =>
   pageMeta(
     { title: "Rezervasyon", description: "Anlaşmalı otel, ekipman kiralama, branş bazlı kamp ve masa rezervasyonu için talep oluşturun." },
     { title: "Reservation", description: "Request accommodation at partner hotels, equipment rental, sport-specific camps and table bookings." },
+    "rezervasyon",
   );
 
 
@@ -84,7 +86,8 @@ function SectionTitle({ title, text }: { title: ReactNode; text: ReactNode }) {
   );
 }
 
-export default function ReservationPage() {
+export default async function ReservationPage() {
+  const HOTELS = await getHotels();
   return (
     <main className="w-full bg-surface">
       <PageTitle
@@ -113,7 +116,7 @@ export default function ReservationPage() {
           <SectionTitle title={<C k="rez.hotels.title" />} text={<C k="rez.hotels.text" />} />
           <div className="stagger mt-8 grid gap-6 md:grid-cols-2 xl:grid-cols-4">
             {HOTELS.map((h) => {
-              const img = hotelCover(h.slug);
+              const img = hotelCover(h.slug, h.cover);
               return (
                 <article
                   key={h.slug}
@@ -190,7 +193,7 @@ export default function ReservationPage() {
                   "@type": "Hotel",
                   name: h.name,
                   url: h.url,
-                  image: hotelCover(h.slug),
+                  image: hotelCover(h.slug, h.cover),
                   address: { "@type": "PostalAddress", addressLocality: "Palandöken, Erzurum", addressCountry: "TR" },
                 })),
               }).replace(/</g, "\\u003c"),

@@ -54,6 +54,11 @@ Adres: `http://localhost:3000/admin` (arama motorlarına kapalıdır, sitede lin
 - Bölümler: Özet, Rezervasyon Talepleri (arama, tür/durum filtresi, durum, not, Excel'e aktarma, silme), Geri Bildirimler, **Forum 2027** (başvuru onayı, program, konuşmacılar, duyurular, destekçiler, galeri), **Sayfa İçerikleri**, Tesisler, Haberler, Hesap Ayarları.
 - **Sayfa İçerikleri:** Sitedeki başlık ve yazılar (ana sayfa, rezervasyon, otel sayfaları, alt bilgi vb.) buradan Türkçe/İngilizce değiştirilir; kaydedilen metin sitede hemen yayına girer, "Varsayılana dön" ile eskisine dönülür. Düzenlenebilen metinlerin listesi `frontend/src/lib/content-registry.ts` (ve otel sayfaları için `content-hotels.ts`) içindedir; yeni bir metni düzenlenebilir yapmak için oraya alan ekleyip bileşende `<C k="anahtar" />` kullanın.
 - **Forum 2027:** Başvurular ("Onaylandı" yapılınca katılımcı dizininde görünür; e-posta altyapısı yokken elle doğrulanabilir; KVKK silme talebi için kayıt kalıcı silinebilir), program, konuşmacılar, duyurular, destekçiler ve galeri buradan yönetilir. Yalnızca "Yayında" kayıtlar sitede görünür; eksik İngilizce metinler özet kartında uyarılır.
+- **Taslak / yayın:** Sayfa İçerikleri'nde "Taslak olarak kaydet" yayındaki metne dokunmaz; sitede yalnızca "Yayınla" denen metinler görünür. Haberlerde "yayında" işareti kaldırılırsa haber taslak olur (listede ve adresinde görünmez).
+- **Tüm sabit metinler:** Koddaki `<L tr="…" en="…" />` ve `l("…", "…")` metinleri `frontend/scripts/extract-texts.mjs` ile taranır ve Sayfa İçerikleri'nde "Metinler · …" gruplarında listelenir (`npm run build` öncesi otomatik; elle: `npm run texts`). Aynı Türkçe metin tek alandır. Üretilen `src/lib/inline-texts.generated.ts` elle düzenlenmez.
+- **Site ayarları, menü, SEO, slider:** Sayfa İçerikleri'nde "Site ayarları" (e-posta, telefon, sosyal medya; boşsa gösterilmez), "Menü" (menü yazıları, "1" yazılarak sayfa menüden gizlenir), "Arama motoru (SEO)" (sayfa başına başlık/açıklama) ve "Ana sayfa · Üst görsel slaytı" (6 görsele kadar; `-` gizler) grupları bulunur.
+- **Medya Kütüphanesi:** Panelden yüklenen tüm görseller listelenir, adresi kopyalanır, silinir (yerel dosya veya Supabase Storage'dan da kaldırılır). Kütüphane özelliğinden önce yüklenen görseller listede yoktur. `site_content` ve `media_files` tabloları migration'da değildir; `DB_SYNCHRONIZE=true` ile ilk açılışta oluşur.
+- **Kullanıcılar ve Roller:** Personel hesabı e-posta + şifreyle aynı giriş ekranından girer (düz kullanıcı adı ana yönetici hesabıdır ve her işleme yetkilidir). Menü ve uçlar role göre açılır; uç-izin eşlemesi tek dosyada: `backend/src/admin/admin-access.ts` (varsayılan: yalnızca "Kullanıcı ve rol yönetimi" izni olanlar). Yeni bir yönetim ucu eklerken bu dosyaya da eklenmelidir.
 - **Şifre uyarısı:** Yönetici şifresi kurulumdaki ya da yaygın bir şifre ise panelin üstünde kırmızı uyarı çıkar.
 - **E-posta (Brevo/SMTP):** Hesap Ayarları > E-posta bildirimleri bölümünden sunucu, kullanıcı, SMTP anahtarı, gönderen ve bildirim adresi girilir; test e-postası gönderilebilir. Panelde girilen ayarlar `.env`'deki `SMTP_*` değerlerinin önüne geçer; SMTP anahtarı veritabanında şifreli saklanır (`ADMIN_TOKEN_SECRET`'tan türetilen anahtarla; bu değer değişirse anahtar yeniden girilmelidir).
 - **Otel detay sayfaları:** `/rezervasyon/oteller/<otel>`; oda, olanak ve fotoğraf verileri `frontend/src/lib/hotels.ts`, fotoğraflar `frontend/public/images/oteller/<otel>/` altındadır.
@@ -93,7 +98,7 @@ npm run start:prod
 
 Geliştirmede yüklenen görseller `backend/uploads/` altında saklanır. Yayında Supabase Storage kullanılır (yukarıdaki `SUPABASE_*` değişkenleri).
 
-Sağlık kontrolü: `GET /api/health`. Render için hazır tanım: `render.yaml` (Blueprint olarak içe aktarın; `rootDir: backend`).
+Sağlık kontrolü: `GET /api/health`. Render için hazır tanım: `render.yaml` (depo kökünde; Blueprint olarak içe aktarın, `rootDir: ekomp/app/backend`).
 
 ### 3. Frontend (Vercel)
 - Root Directory: `frontend`

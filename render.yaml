@@ -3,7 +3,7 @@ services:
   - type: web
     name: erzurum-kamp-api
     runtime: node
-    rootDir: backend
+    rootDir: ekomp/app/backend
     plan: free # uyumayan servis için "starter" yapın
     buildCommand: npm ci && npm run build
     startCommand: npm run start:prod

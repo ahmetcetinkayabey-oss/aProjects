@@ -3,14 +3,13 @@
 import Link from "@/components/locale-link";
 import { usePlainPathname } from "@/lib/i18n";
 import { useRef, useState } from "react";
-import { NAV_LINKS } from "@/lib/site";
+import { visibleNavLinks } from "@/lib/site";
 import { useLocale } from "@/lib/i18n";
 import type { DictKey } from "@/lib/dictionary";
 import { LangSwitch } from "./lang-switch";
 import { OptImg } from "@/components/opt-img";
 
 /** Ana sayfaya logo/marka bağlantısı götürür; yatay menüde ayrıca "Ana Sayfa" yer almaz. */
-const HEADER_LINKS = NAV_LINKS.filter((l) => l.href !== "/");
 
 /** "Forum 2027" sekmesinin açılır menüsü: her satır bir forum sayfasına götürür ve kısa açıklama gösterir. */
 const FORUM_ITEMS: { href: string; icon: string; key: DictKey; tr: string; en: string }[] = [
@@ -118,7 +117,7 @@ function ForumDropdown({ active }: { active: boolean }) {
 export function SiteNavBar() {
   const pathname = usePlainPathname();
   const [open, setOpen] = useState(false);
-  const { t, locale } = useLocale();
+  const { t, c, locale } = useLocale();
   const loginLabel = locale === "en" ? "Log in" : "Giriş Yap";
   const brandName = locale === "en" ? "Erzurum High Altitude Camp Centre" : "Erzurum Yüksek İrtifa Kamp Merkezi";
 
@@ -131,9 +130,9 @@ export function SiteNavBar() {
           onClick={() => setOpen(false)}
         >
           <OptImg priority widths={[96, 128, 256, 384]} sizes="130px"
-            src="/logo.jpg"
+            src="/logo-light.png"
             alt={brandName}
-            className="h-[84px] w-auto rounded-xl bg-white object-contain p-1.5 md:h-[102px]"
+            className="h-[60px] w-auto object-contain md:h-[72px]"
           />
           <span className="hidden md:block">
             <span className="block text-[17px] leading-tight font-extrabold tracking-wide whitespace-nowrap text-white">
@@ -149,7 +148,7 @@ export function SiteNavBar() {
           className="hidden flex-1 items-center justify-center gap-1 xl:flex"
           aria-label={locale === "en" ? "Main menu" : "Ana menü"}
         >
-          {HEADER_LINKS.map((link) => {
+          {visibleNavLinks(c).filter((l) => l.href !== "/").map((link) => {
             const active = pathname.startsWith(link.href);
             if (link.href === "/forum") return <ForumDropdown key={link.href} active={active} />;
             return (
@@ -193,7 +192,7 @@ export function SiteNavBar() {
 
       {open ? (
         <nav className="grid border-t border-white/10 bg-ink xl:hidden" aria-label={locale === "en" ? "Mobile menu" : "Mobil menü"}>
-          {NAV_LINKS.map((link) => {
+          {visibleNavLinks(c).map((link) => {
             const active = link.href === "/" ? pathname === "/" : pathname.startsWith(link.href);
             const isForum = link.href === "/forum";
             return (

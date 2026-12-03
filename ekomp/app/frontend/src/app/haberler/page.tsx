@@ -3,7 +3,7 @@ import { pageMeta } from "@/lib/page-meta";
 import { NewsList } from "@/components/news-list";
 import { PageTitleL } from "@/components/i18n-headings";
 
-export const generateMetadata = (): Promise<Metadata> => pageMeta({ title: "Haberler" }, { title: "News" });
+export const generateMetadata = (): Promise<Metadata> => pageMeta({ title: "Haberler" }, { title: "News" }, "haberler");
 
 export default function NewsPage() {
   return (

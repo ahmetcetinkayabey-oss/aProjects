@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
 import Link from "@/components/locale-link";
 import { notFound } from "next/navigation";
+import { FacilityPhotoGrid } from "@/components/facility-photo-grid";
 import { FaqList } from "@/components/faq-list";
 import { OptImg } from "@/components/opt-img";
 import { C, L } from "@/components/t";
 import { hotelKey } from "@/lib/content-hotels";
-import { HOTELS, getHotel, hotelCover, type Hotel } from "@/lib/hotels";
+import { hotelGallery } from "@/lib/hotel-gallery";
+import { getHotelBySlug, getHotels } from "@/lib/hotels-data";
+import { HOTELS, hotelCover, type Hotel } from "@/lib/hotels";
 import { getRequestLocale } from "@/lib/server-locale";
 import { SITE_NAME, SITE_NAME_EN } from "@/lib/site-url";
 
@@ -17,14 +20,14 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const hotel = getHotel(slug);
+  const hotel = await getHotelBySlug(slug);
   const isEn = (await getRequestLocale()) === "en";
   if (!hotel) return { title: isEn ? "Hotel not found" : "Otel bulunamadı" };
   const description = isEn ? hotel.tagline.en : hotel.tagline.tr;
   return {
     title: `${hotel.name} | ${isEn ? "Partner hotels" : "Anlaşmalı oteller"} | ${isEn ? SITE_NAME_EN : SITE_NAME}`,
     description,
-    openGraph: { title: hotel.name, description, images: [{ url: hotelCover(hotel.slug) }] },
+    openGraph: { title: hotel.name, description, images: [{ url: hotelCover(hotel.slug, hotel.cover) }] },
   };
 }
 
@@ -56,10 +59,10 @@ function SectionImages({ images, name }: { images: string[]; name: string }) {
 
 export default async function HotelDetailPage({ params }: Props) {
   const { slug } = await params;
-  const hotel = getHotel(slug);
+  const hotel = await getHotelBySlug(slug);
   if (!hotel) notFound();
 
-  const others = HOTELS.filter((h) => h.slug !== hotel.slug);
+  const others = (await getHotels()).filter((h) => h.slug !== hotel.slug);
   const anchors = [
     { id: "odalar", tr: "Odalar", en: "Rooms" },
     { id: "olanaklar", tr: "Olanaklar", en: "Facilities" },
@@ -74,7 +77,7 @@ export default async function HotelDetailPage({ params }: Props) {
     "@type": "Hotel",
     name: hotel.name,
     url: hotel.url,
-    image: hotelCover(hotel.slug),
+    image: hotelCover(hotel.slug, hotel.cover),
     description: hotel.tagline.tr,
     telephone: hotel.phoneDisplay,
     address: { "@type": "PostalAddress", streetAddress: hotel.address.tr, addressLocality: "Palandöken, Erzurum", addressCountry: "TR" },
@@ -94,7 +97,7 @@ export default async function HotelDetailPage({ params }: Props) {
           <div className="reveal-zoom relative mt-5 overflow-hidden rounded-3xl bg-ink shadow-2xl">
             <OptImg
               priority
-              src={hotelCover(hotel.slug)}
+              src={hotelCover(hotel.slug, hotel.cover)}
               alt={hotel.name}
               sizes="(min-width:1400px) 1400px, 100vw"
               className="h-[320px] w-full object-cover md:h-[480px]"
@@ -298,19 +301,7 @@ export default async function HotelDetailPage({ params }: Props) {
           <h2 className={H2}>
             <L tr="Fotoğraf galerisi" en="Photo gallery" />
           </h2>
-          <div className="stagger mt-8 grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4">
-            {hotel.gallery.map((src, i) => (
-              <a key={src} href={src} target="_blank" rel="noopener noreferrer" className="reveal-zoom group block overflow-hidden rounded-2xl bg-surface-container">
-                <OptImg
-                  src={src}
-                  alt={`${hotel.name} – ${i + 1}`}
-                  loading="lazy"
-                  sizes="(min-width:768px) 33vw, 50vw"
-                  className="aspect-[4/3] w-full object-cover transition-transform duration-700 group-hover:scale-105"
-                />
-              </a>
-            ))}
-          </div>
+          <FacilityPhotoGrid images={hotelGallery(hotel.gallery)} title={hotel.name} />
         </div>
       </section>
 
@@ -415,7 +406,7 @@ export default async function HotelDetailPage({ params }: Props) {
               {others.map((h) => (
                 <li key={h.slug}>
                   <Link href={`/rezervasyon/oteller/${h.slug}`} className="group flex items-center gap-4 rounded-2xl border border-surface-container-high p-3 transition-colors hover:bg-surface-container-low">
-                    <OptImg src={hotelCover(h.slug)} alt={h.name} loading="lazy" sizes="120px" className="h-16 w-24 shrink-0 rounded-xl object-cover" style={h.focus ? { objectPosition: h.focus } : undefined} />
+                    <OptImg src={hotelCover(h.slug, h.cover)} alt={h.name} loading="lazy" sizes="120px" className="h-16 w-24 shrink-0 rounded-xl object-cover" style={h.focus ? { objectPosition: h.focus } : undefined} />
                     <span className="font-bold text-on-surface">{h.name}</span>
                     <span className="material-symbols-outlined ml-auto text-primary transition-transform group-hover:translate-x-1">arrow_forward</span>
                   </Link>

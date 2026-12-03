@@ -74,6 +74,11 @@ export class UsersController {
     return this.identity.listUsers(q.page, q.pageSize, q.q);
   }
 
+  @Get('roles')
+  roles() {
+    return this.identity.listRoles();
+  }
+
   @Post()
   create(@Req() req: PrincipalRequest, @Body() dto: CreatePersonnelDto, @Ip() ip: string) {
     return this.identity.createPersonnel(dto, actorOf(req, ip));

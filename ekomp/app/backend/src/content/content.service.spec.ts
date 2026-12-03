@@ -42,4 +42,33 @@ describe('ContentService', () => {
     await expect(service.reset('k')).resolves.toBeUndefined();
     await expect(service.reset('k')).rejects.toBeInstanceOf(NotFoundException);
   });
+
+  it('taslak kaydı yayındaki metni değiştirmez, yayınlayınca taslak temizlenir', async () => {
+    const service = new ContentService(fakeRepo());
+    await service.upsert('k', { tr: 'canlı' });
+    await service.upsert('k', { tr: 'taslak', draft: true });
+    expect(await service.asMap()).toEqual({ k: { tr: 'canlı', en: null } });
+    expect((await service.asAdminMap()).k).toMatchObject({ tr: 'canlı', draftTr: 'taslak', hasDraft: true });
+    await service.upsert('k', { tr: 'taslak' });
+    expect(await service.asMap()).toEqual({ k: { tr: 'taslak', en: null } });
+    expect((await service.asAdminMap()).k.hasDraft).toBe(false);
+  });
+
+  it('yalnızca taslaktan oluşan kayıt sitede görünmez ve taslak silinince kalkar', async () => {
+    const service = new ContentService(fakeRepo());
+    await service.upsert('yeni', { tr: 'gizli', draft: true });
+    expect(await service.asMap()).toEqual({});
+    expect((await service.asAdminMap()).yeni).toMatchObject({ published: false, draftTr: 'gizli' });
+    await service.discardDraft('yeni');
+    expect(await service.asAdminMap()).toEqual({});
+    await expect(service.discardDraft('yeni')).rejects.toBeInstanceOf(NotFoundException);
+  });
+
+  it('yayındaki metnin taslağı silinince canlı metin kalır', async () => {
+    const service = new ContentService(fakeRepo());
+    await service.upsert('k', { tr: 'canlı' });
+    await service.upsert('k', { tr: 'taslak', draft: true });
+    await service.discardDraft('k');
+    expect((await service.asAdminMap()).k).toMatchObject({ tr: 'canlı', hasDraft: false });
+  });
 });

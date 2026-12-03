@@ -132,6 +132,17 @@ export class IdentityService implements OnModuleInit {
     await this.audit.log({ userId: user.id, actorLabel: user.email, action: 'auth.password_change', entity: 'user', entityId: user.id, ip });
   }
 
+  /** Panelde rol seçimi ve izin tablosu için: roller ve her rolün izinleri. */
+  async listRoles() {
+    const roles = await this.roles.find({ relations: { permissions: true }, order: { code: 'ASC' } });
+    return roles.map((r) => ({
+      code: r.code,
+      name: r.name,
+      scope: r.scope,
+      permissions: r.permissions.map((p) => ({ code: p.code, description: p.description })).sort((a, b) => a.code.localeCompare(b.code)),
+    }));
+  }
+
   async listUsers(page: number, pageSize: number, q?: string) {
     const qb = this.users
       .createQueryBuilder('u')

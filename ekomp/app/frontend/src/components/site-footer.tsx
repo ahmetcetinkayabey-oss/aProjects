@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "@/components/locale-link";
-import { C, L, T, useL } from "./t";
-import { NAV_LINKS } from "@/lib/site";
+import { C, L, T, useC, useL } from "./t";
+import { SOCIAL_KEYS, safeHttpsUrl } from "@/lib/site-links";
+import { NAV_LINKS, visibleNavLinks } from "@/lib/site";
 import { OptImg } from "@/components/opt-img";
 import { FeedbackSection } from "./feedback-section";
 
@@ -28,6 +29,10 @@ const HEADING = "font-label-caps text-label-caps text-primary-container uppercas
 /** Tüm ekran genişliklerinde tek, duyarlı alt bilgi: marka, sayfalar, rezervasyon kısayolları, destekleyenler. */
 export function SiteFooter() {
   const l = useL();
+  const c = useC();
+  const email = c("site.contact.email").trim();
+  const phone = c("site.contact.phone").trim();
+  const socials = SOCIAL_KEYS.map((s) => ({ label: s.label, href: safeHttpsUrl(c(s.key)) })).filter((s) => s.href);
   return (
     <footer className="w-full bg-ink text-white">
       <FeedbackSection dark />
@@ -49,9 +54,9 @@ export function SiteFooter() {
               <OptImg
                 widths={[128, 256]}
                 sizes="96px"
-                src="/logo.jpg"
+                src="/logo-light.png"
                 alt={l("Erzurum Yüksek İrtifa Kamp Merkezi", "Erzurum High Altitude Camp Centre")}
-                className="h-24 w-auto rounded-xl bg-white object-contain p-1.5"
+                className="h-20 w-auto object-contain"
               />
             </Link>
             <p className="mt-5 font-headline-md text-lg leading-snug font-bold">
@@ -69,6 +74,42 @@ export function SiteFooter() {
               <span className="material-symbols-outlined text-[18px]">event_available</span>
               <C k="footer.cta" />
             </Link>
+            {email || phone ? (
+              <ul className="mt-6 space-y-2 text-[15px] text-white/75">
+                {email ? (
+                  <li>
+                    <a href={`mailto:${email}`} className="inline-flex items-center gap-2 hover:text-primary-container">
+                      <span className="material-symbols-outlined text-[18px] text-primary-container">mail</span>
+                      {email}
+                    </a>
+                  </li>
+                ) : null}
+                {phone ? (
+                  <li>
+                    <a href={`tel:${phone.replace(/[^+\d]/g, "")}`} className="inline-flex items-center gap-2 hover:text-primary-container">
+                      <span className="material-symbols-outlined text-[18px] text-primary-container">call</span>
+                      {phone}
+                    </a>
+                  </li>
+                ) : null}
+              </ul>
+            ) : null}
+            {socials.length ? (
+              <ul className="mt-5 flex flex-wrap gap-2" aria-label={l("Sosyal medya", "Social media")}>
+                {socials.map((s) => (
+                  <li key={s.label}>
+                    <a
+                      href={s.href!}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex rounded-full border border-white/25 px-4 py-1.5 text-sm text-white/85 transition-colors hover:border-primary-container hover:text-primary-container"
+                    >
+                      {s.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
           </div>
 
           {/* Sayfalar */}
@@ -76,7 +117,7 @@ export function SiteFooter() {
             <h2 className={HEADING}>
               <L tr="Sayfalar" en="Pages" />
             </h2>
-            {NAV_LINKS.map((link) => (
+            {visibleNavLinks(c, NAV_LINKS).map((link) => (
               <Link key={link.href} href={link.href} className={LINK}>
                 <T k={link.key} />
               </Link>

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Montserrat, Raleway } from "next/font/google";
 import { SiteChrome } from "@/components/site-chrome";
 import { getContent } from "@/lib/api";
+import { SOCIAL_KEYS, safeHttpsUrl } from "@/lib/site-links";
 import { LocaleProvider } from "@/lib/i18n";
 import { getPlainPath, getRequestLocale } from "@/lib/server-locale";
 import { SITE_DESCRIPTION, SITE_DESCRIPTION_EN, SITE_NAME, SITE_NAME_EN, SITE_URL, localizedUrls } from "@/lib/site-url";
@@ -22,12 +23,15 @@ const montserrat = Montserrat({
 
 export async function generateMetadata(): Promise<Metadata> {
   const en = (await getRequestLocale()) === "en";
+  const content = await getContent();
+  const seo = (key: string) => ((en ? content[key]?.en : content[key]?.tr)?.trim() || undefined);
   const name = en ? SITE_NAME_EN : SITE_NAME;
-  const description = en ? SITE_DESCRIPTION_EN : SITE_DESCRIPTION;
+  const homeTitle = seo("seo.home.title") ?? name;
+  const description = seo("seo.home.desc") ?? (en ? SITE_DESCRIPTION_EN : SITE_DESCRIPTION);
   const imageAlt = en ? "Erzurum High Altitude Camp Centre in Palandöken" : "Palandöken'de Yüksek İrtifa Kamp Merkezi";
   return {
     metadataBase: new URL(SITE_URL),
-    title: name,
+    title: homeTitle,
     description,
     openGraph: {
       type: "website",
@@ -48,10 +52,21 @@ const JSON_LD = {
   name: SITE_NAME,
   description: SITE_DESCRIPTION,
   url: SITE_URL,
-  logo: `${SITE_URL}/logo.jpg`,
+  logo: `${SITE_URL}/logo.png`,
   image: `${SITE_URL}/images/hero-palandoken.jpg`,
   address: { "@type": "PostalAddress", addressLocality: "Palandöken, Erzurum", addressCountry: "TR" },
 };
+
+function buildJsonLd(content: Record<string, { tr: string }>) {
+  const get = (k: string) => content[k]?.tr?.trim() || "";
+  const sameAs = SOCIAL_KEYS.map((s) => safeHttpsUrl(get(s.key))).filter(Boolean);
+  return {
+    ...JSON_LD,
+    ...(get("site.contact.email") ? { email: get("site.contact.email") } : {}),
+    ...(get("site.contact.phone") ? { telephone: get("site.contact.phone") } : {}),
+    ...(sameAs.length ? { sameAs } : {}),
+  };
+}
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   const [content, locale, plainPath] = await Promise.all([getContent(), getRequestLocale(), getPlainPath()]);
@@ -72,7 +87,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         ) : null}
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD).replace(/</g, "\\u003c") }}
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(buildJsonLd(content)).replace(/</g, "\\u003c") }}
         />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link

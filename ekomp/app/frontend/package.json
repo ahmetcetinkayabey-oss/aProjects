@@ -4,6 +4,8 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "prebuild": "node scripts/extract-texts.mjs",
+    "texts": "node scripts/extract-texts.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "eslint"

@@ -1,7 +1,8 @@
 "use client";
 
-import { pick, useLocale } from "@/lib/i18n";
+import { useLocale } from "@/lib/i18n";
 import type { DictKey } from "@/lib/dictionary";
+import { textKey } from "@/lib/text-key";
 
 /** Sunucu bileşenlerinin içinde sözlük metni göstermek için küçük yardımcı. */
 export function T({ k }: { k: DictKey }) {
@@ -21,16 +22,17 @@ export function useC(): (key: string, vars?: Record<string, string | number>, fa
 }
 
 /**
- * Satır içi çeviri: sunucu bileşenlerinde sabit bir metnin iki dilini yan yana yazmak için.
+ * Satır içi çeviri: sabit bir metnin iki dilini yan yana yazmak için. Metin otomatik olarak panelde düzenlenebilir
+ * (scripts/extract-texts.mjs bulur; anahtar = textKey(tr)).
  * İngilizce boşsa Türkçe gösterilir (örn. yöneticinin girdiği ve çevirisi olmayan içerik).
  */
 export function L({ tr, en }: { tr: string; en?: string | null }) {
-  const { locale } = useLocale();
-  return <>{pick(locale, tr, en)}</>;
+  const { c } = useLocale();
+  return <>{c(textKey(tr), undefined, { tr, en: en ?? "" })}</>;
 }
 
 /** İstemci bileşenlerinde alt, placeholder, aria-label gibi metin gereken yerler için: const l = useL(); l("Türkçe", "English") */
 export function useL(): (tr: string, en?: string | null) => string {
-  const { locale } = useLocale();
-  return (tr, en) => pick(locale, tr, en);
+  const { c } = useLocale();
+  return (tr, en) => c(textKey(tr), undefined, { tr, en: en ?? "" });
 }

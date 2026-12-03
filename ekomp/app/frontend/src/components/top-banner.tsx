@@ -6,13 +6,17 @@ import { useEffect, useState } from "react";
 import type { DictKey } from "@/lib/dictionary";
 import { pick, useLocale } from "@/lib/i18n";
 import { OptImg } from "@/components/opt-img";
+import { assetUrl } from "@/lib/api";
 
-const SLIDES = [
-  { src: "/images/hero-palandoken.jpg", alt: "Kamp merkezi ve Palandöken dağları", altEn: "The camp centre and the Palandöken mountains" },
-  { src: "/images/gallery-drone-closeup.jpg", alt: "Kamp merkezinin futbol sahaları", altEn: "Football pitches at the camp centre" },
-  { src: "/images/gallery-golden-hour-action.jpg", alt: "Gün batımında antrenman sahaları", altEn: "Training pitches at sunset" },
-  { src: "/images/gallery-mountain-backdrop.jpg", alt: "Palandöken zirveleri", altEn: "Palandöken peaks" },
-];
+const SLIDE_SLOTS = [1, 2, 3, 4, 5, 6];
+
+/** Panelden girilen görsel adresi: yalnızca site içi yol veya https; "-" ya da boş değer o görseli gizler. */
+function slideSrc(value: string): string | null {
+  const v = value.trim();
+  if (!v || v === "-") return null;
+  if ((v.startsWith("/") && !v.startsWith("//")) || v.startsWith("https://")) return assetUrl(v) ?? null;
+  return null;
+}
 
 const HIGHLIGHTS = [
   { value: "2.000 m", valueEn: "2,000 m", label: "Rakım", labelEn: "Altitude" },
@@ -27,14 +31,19 @@ const SUB_TITLES: Record<string, string | DictKey> = {
   "/tesisler": "nav.facilities",
   "/haberler": "nav.news",
   "/rezervasyon": "nav.reserve",
+  "/atf": "nav.atf",
 };
 
 export function TopBanner() {
   const pathname = usePlainPathname();
   const { t, c, locale } = useLocale();
   const isHome = pathname === "/";
+  const SLIDES = SLIDE_SLOTS.map((n) => ({ src: slideSrc(c(`hero.slide.${n}.src`)), text: c(`hero.slide.${n}.alt`) })).filter(
+    (s): s is { src: string; text: string } => s.src !== null,
+  );
   const [active, setActive] = useState(0);
   const [extraSlides, setExtraSlides] = useState(false);
+  const slideCount = SLIDE_SLOTS.filter((n) => slideSrc(c(`hero.slide.${n}.src`))).length;
 
   useEffect(() => {
     const later = setTimeout(() => setExtraSlides(true), 2500);
@@ -42,9 +51,9 @@ export function TopBanner() {
   }, []);
 
   useEffect(() => {
-    const timer = setInterval(() => setActive((i) => (i + 1) % SLIDES.length), 6000);
+    const timer = setInterval(() => setActive((i) => (i + 1) % Math.max(1, slideCount)), 6000);
     return () => clearInterval(timer);
-  }, []);
+  }, [slideCount]);
 
   const rawTitle = SUB_TITLES[`/${pathname.split("/")[1] ?? ""}`];
   const subTitle = rawTitle?.includes(".") ? t(rawTitle as DictKey) : rawTitle;
@@ -64,7 +73,7 @@ export function TopBanner() {
           priority={index === 0}
           fetchPriority={index === 0 ? "high" : "low"}
           sizes="100vw"
-          alt={pick(locale, slide.alt, slide.altEn)}
+          alt={slide.text}
           aria-hidden={index !== active}
           className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-1000 ${
             index === active ? "animate-kenburns opacity-100" : "opacity-0"

@@ -5,17 +5,22 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { adminFetch, clearToken, getToken } from "@/lib/admin-api";
 
-const MENU = [
+/** `perm`: menüyü görmek için gereken izin (backend admin-access.ts ile aynı); boşsa herkes görür; "user:manage" = yalnızca sistem yöneticisi. */
+const MENU: { href: string; label: string; icon: string; perm?: string }[] = [
   { href: "/admin", label: "Özet", icon: "dashboard" },
-  { href: "/admin/rezervasyonlar", label: "Rezervasyon Talepleri", icon: "event_available" },
-  { href: "/admin/geri-bildirimler", label: "Geri Bildirimler", icon: "rate_review" },
-  { href: "/admin/rezervasyon-kayitlari", label: "Kaynak Rezervasyonları", icon: "assignment" },
-  { href: "/admin/kaynaklar", label: "Kaynaklar", icon: "event_seat" },
-  { href: "/admin/forum", label: "Forum 2027", icon: "event" },
-  { href: "/admin/icerik", label: "Sayfa İçerikleri", icon: "edit_note" },
-  { href: "/admin/tesisler", label: "Tesisler", icon: "stadium" },
-  { href: "/admin/haberler", label: "Haberler", icon: "newspaper" },
-  { href: "/admin/ayarlar", label: "Hesap Ayarları", icon: "manage_accounts" },
+  { href: "/admin/rezervasyonlar", label: "Rezervasyon Talepleri", icon: "event_available", perm: "booking:view_all" },
+  { href: "/admin/geri-bildirimler", label: "Geri Bildirimler", icon: "rate_review", perm: "booking:view_all" },
+  { href: "/admin/rezervasyon-kayitlari", label: "Kaynak Rezervasyonları", icon: "assignment", perm: "booking:view_all" },
+  { href: "/admin/kaynaklar", label: "Kaynaklar", icon: "event_seat", perm: "service:manage" },
+  { href: "/admin/forum", label: "Forum 2027", icon: "event", perm: "service:manage" },
+  { href: "/admin/icerik", label: "Sayfa İçerikleri", icon: "edit_note", perm: "service:manage" },
+  { href: "/admin/medya", label: "Medya Kütüphanesi", icon: "photo_library", perm: "service:manage" },
+  { href: "/admin/tesisler", label: "Tesisler", icon: "stadium", perm: "service:manage" },
+  { href: "/admin/oteller", label: "Anlaşmalı Oteller", icon: "hotel", perm: "service:manage" },
+  { href: "/admin/haberler", label: "Haberler", icon: "newspaper", perm: "service:manage" },
+  { href: "/admin/kullanicilar", label: "Kullanıcılar ve Roller", icon: "manage_accounts", perm: "user:manage" },
+  { href: "/admin/kod-inceleme", label: "Kod İnceleme", icon: "code", perm: "user:manage" },
+  { href: "/admin/ayarlar", label: "Hesap Ayarları", icon: "settings", perm: "user:manage" },
 ];
 
 /** Giriş kontrolü + yan menü. Giriş sayfası kabuksuz gösterilir. */
@@ -27,6 +32,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
   // Uyarı, yönetici bilerek aynı şifreyi kullanıyorsa bu oturum boyunca kapatılabilir.
   const [warningHidden, setWarningHidden] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [access, setAccess] = useState<{ all: boolean; permissions: string[] }>({ all: true, permissions: [] });
   const isLogin = pathname === "/admin/login";
 
   useEffect(() => {
@@ -35,9 +41,10 @@ export function AdminShell({ children }: { children: ReactNode }) {
       router.replace("/admin/login");
       return;
     }
-    adminFetch<{ username: string; defaultPassword?: boolean }>("/admin/me")
+    adminFetch<{ username: string; defaultPassword?: boolean; all?: boolean; permissions?: string[] }>("/admin/me")
       .then((me) => {
         setUsername(me.username);
+        setAccess({ all: me.all !== false, permissions: me.permissions ?? [] });
         setDefaultPassword(Boolean(me.defaultPassword));
         try {
           setWarningHidden(window.sessionStorage.getItem("ekomp_pw_warning_hidden") === "1");
@@ -72,7 +79,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
           <p className="mt-1 text-xs text-white/60">Erzurum Yüksek İrtifa Kamp Merkezi</p>
         </div>
         <nav className="flex flex-col" aria-label="Yönetim menüsü">
-          {MENU.map((item) => {
+          {MENU.filter((item) => !item.perm || access.all || access.permissions.includes(item.perm)).map((item) => {
             const active =
               item.href === "/admin" ? pathname === "/admin" : pathname.startsWith(item.href);
             return (

@@ -12,7 +12,10 @@ import { DICTIONARY } from "@/lib/dictionary";
 const CONTENT_GROUPS = [...SITE_GROUPS, ...HOTEL_CONTENT_GROUPS];
 
 type Pair = { tr: string; en: string };
-type Overrides = Record<string, { tr: string; en: string | null }>;
+type Overrides = Record<
+  string,
+  { tr: string; en: string | null; published: boolean; draftTr: string | null; draftEn: string | null; hasDraft: boolean }
+>;
 
 function defaultsOf(field: ContentField): Pair {
   if (field.dict) return { tr: DICTIONARY.tr[field.dict], en: DICTIONARY.en[field.dict] };
@@ -39,20 +42,29 @@ export default function ContentPage() {
   }, []);
   useEffect(load, [load]);
 
-  /** Kayıtlı (panelde değiştirilmiş) değer varsa o, yoksa varsayılan. */
+  /** Sitede yayındaki değer: yayında kayıt varsa o, yoksa varsayılan. */
   const savedOf = useCallback(
     (field: ContentField): Pair => {
       const o = overrides[field.key];
-      return o ? { tr: o.tr, en: o.en ?? "" } : defaultsOf(field);
+      return o && o.published ? { tr: o.tr, en: o.en ?? "" } : defaultsOf(field);
     },
     [overrides],
   );
-  const valueOf = (field: ContentField): Pair => drafts[field.key] ?? savedOf(field);
+  /** Düzenleme tabanı: sunucuda bekleyen taslak varsa o, yoksa yayındaki değer. */
+  const baseOf = useCallback(
+    (field: ContentField): Pair => {
+      const o = overrides[field.key];
+      return o?.hasDraft ? { tr: o.draftTr ?? "", en: o.draftEn ?? "" } : savedOf(field);
+    },
+    [overrides, savedOf],
+  );
+  const valueOf = (field: ContentField): Pair => drafts[field.key] ?? baseOf(field);
+  const serverDraftKeys = useMemo(() => Object.keys(overrides).filter((k) => overrides[k].hasDraft), [overrides]);
 
   const allFields = useMemo(() => CONTENT_GROUPS.flatMap((g) => g.fields), []);
   const dirtyKeys = useMemo(
-    () => allFields.filter((f) => drafts[f.key] && !same(drafts[f.key], savedOf(f))).map((f) => f.key),
-    [allFields, drafts, savedOf],
+    () => allFields.filter((f) => drafts[f.key] && !same(drafts[f.key], baseOf(f))).map((f) => f.key),
+    [allFields, drafts, baseOf],
   );
 
   const q = query.trim().toLocaleLowerCase("tr");
@@ -81,32 +93,50 @@ export default function ContentPage() {
     setMessage("");
   }
 
-  async function save() {
+  /** publish=true: yayına alır (bekleyen taslaklar dahil). publish=false: yayındaki metne dokunmadan taslak olarak saklar. */
+  async function save(publish: boolean) {
     setSaving(true);
     setError("");
     setMessage("");
     try {
       let changed = 0;
       for (const field of allFields) {
-        const draft = drafts[field.key];
-        if (!draft || same(draft, savedOf(field))) continue;
-        if (same(draft, defaultsOf(field))) {
-          if (overrides[field.key]) await adminFetch(`/admin/content/${field.key}`, { method: "DELETE" });
+        const dirty = dirtyKeys.includes(field.key);
+        const o = overrides[field.key];
+        if (!dirty && !(publish && o?.hasDraft)) continue;
+        const value = valueOf(field);
+        if (publish) {
+          if (same(value, defaultsOf(field))) {
+            if (o) await adminFetch(`/admin/content/${field.key}`, { method: "DELETE" });
+          } else {
+            await adminFetch(`/admin/content/${field.key}`, {
+              method: "PUT",
+              body: JSON.stringify({ tr: value.tr, en: value.en }),
+            });
+          }
+        } else if (same(value, savedOf(field))) {
+          if (o?.hasDraft) await adminFetch(`/admin/content/${field.key}/draft`, { method: "DELETE" });
         } else {
           await adminFetch(`/admin/content/${field.key}`, {
             method: "PUT",
-            body: JSON.stringify({ tr: draft.tr, en: draft.en }),
+            body: JSON.stringify({ tr: value.tr, en: value.en, draft: true }),
           });
         }
         changed += 1;
       }
-      await fetch("/api/revalidate-content", {
-        method: "POST",
-        headers: { Authorization: `Bearer ${getToken() ?? ""}` },
-      }).catch(() => undefined);
+      if (publish) {
+        await fetch("/api/revalidate-content", {
+          method: "POST",
+          headers: { Authorization: `Bearer ${getToken() ?? ""}` },
+        }).catch(() => undefined);
+      }
       setDrafts({});
       load();
-      setMessage(`${changed} metin kaydedildi. Değişiklik sitede birkaç saniye içinde görünür.`);
+      setMessage(
+        publish
+          ? `${changed} metin yayınlandı. Değişiklik sitede birkaç saniye içinde görünür.`
+          : `${changed} metin taslak olarak kaydedildi. Sitede görünmez; hazır olunca "Yayınla" deyin.`,
+      );
     } catch (e) {
       setError(e instanceof Error ? e.message : "Kaydedilemedi.");
     } finally {
@@ -115,13 +145,13 @@ export default function ContentPage() {
   }
 
   const changedCount = (g: (typeof CONTENT_GROUPS)[number]) =>
-    g.fields.filter((f) => overrides[f.key] || (drafts[f.key] && !same(drafts[f.key], savedOf(f)))).length;
+    g.fields.filter((f) => overrides[f.key] || (drafts[f.key] && !same(drafts[f.key], baseOf(f)))).length;
 
   return (
     <>
       <PageHeading
         title="Sayfa İçerikleri"
-        subtitle="Sitedeki başlıkları ve yazıları buradan değiştirin. Kaydettiğiniz metin sitede hemen yayına girer."
+        subtitle="Sitedeki başlıkları ve yazıları buradan değiştirin. Yayınla dediğiniz metin sitede hemen görünür; Taslak olarak kaydet ile hazırlığı sitede göstermeden saklayabilirsiniz."
       />
       {error ? <Notice kind="error">{error}</Notice> : null}
       {message ? <Notice kind="success">{message}</Notice> : null}
@@ -189,13 +219,16 @@ export default function ContentPage() {
                 {g.fields.map((f) => {
                   const v = valueOf(f);
                   const isDirty = dirtyKeys.includes(f.key);
-                  const isCustom = isDirty ? !same(v, defaultsOf(f)) : Boolean(overrides[f.key]);
+                  const hasServerDraft = Boolean(overrides[f.key]?.hasDraft);
+                  const isCustom = isDirty ? !same(v, defaultsOf(f)) : Boolean(overrides[f.key]?.published);
                   return (
                     <div key={f.key} className="px-space-md py-space-md">
                       <div className="mb-space-xs flex flex-wrap items-center gap-space-sm">
                         <span className="font-semibold text-on-surface">{f.label}</span>
                         {isDirty ? (
                           <span className="bg-amber-100 px-1.5 text-xs font-bold text-amber-900">Kaydedilmedi</span>
+                        ) : hasServerDraft ? (
+                          <span className="bg-sky-100 px-1.5 text-xs font-bold text-sky-900">Taslak (yayında değil)</span>
                         ) : isCustom ? (
                           <span className="bg-green-100 px-1.5 text-xs font-bold text-green-900">Değiştirildi</span>
                         ) : null}
@@ -248,16 +281,27 @@ export default function ContentPage() {
         </div>
       </div>
 
-      {dirtyKeys.length > 0 ? (
+      {dirtyKeys.length > 0 || serverDraftKeys.length > 0 ? (
         <div className="fixed inset-x-0 bottom-0 z-40 border-t border-surface-container-highest bg-white shadow-[0_-4px_16px_rgba(0,0,0,0.08)] lg:left-64">
           <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-space-md px-space-md py-space-sm md:px-space-xl">
-            <p className="text-sm font-semibold text-on-surface">{dirtyKeys.length} değişiklik kaydedilmedi</p>
-            <div className="ml-auto flex gap-space-sm">
-              <button type="button" className={btnGhost} onClick={discard} disabled={saving}>
-                Vazgeç
-              </button>
-              <button type="button" className={btnPrimary} onClick={save} disabled={saving}>
-                {saving ? "Kaydediliyor..." : "Değişiklikleri kaydet"}
+            <p className="text-sm font-semibold text-on-surface">
+              {dirtyKeys.length > 0 ? `${dirtyKeys.length} değişiklik kaydedilmedi` : null}
+              {dirtyKeys.length > 0 && serverDraftKeys.length > 0 ? " · " : null}
+              {serverDraftKeys.length > 0 ? `${serverDraftKeys.length} taslak yayın bekliyor` : null}
+            </p>
+            <div className="ml-auto flex flex-wrap gap-space-sm">
+              {dirtyKeys.length > 0 ? (
+                <button type="button" className={btnGhost} onClick={discard} disabled={saving}>
+                  Vazgeç
+                </button>
+              ) : null}
+              {dirtyKeys.length > 0 ? (
+                <button type="button" className={btnGhost} onClick={() => save(false)} disabled={saving}>
+                  Taslak olarak kaydet
+                </button>
+              ) : null}
+              <button type="button" className={btnPrimary} onClick={() => save(true)} disabled={saving}>
+                {saving ? "Kaydediliyor..." : "Yayınla"}
               </button>
             </div>
           </div>

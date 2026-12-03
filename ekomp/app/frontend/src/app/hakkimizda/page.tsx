@@ -7,7 +7,7 @@ import { PageTitle } from "@/components/page-title";
 import { StayCta } from "@/components/stay-cta";
 import { C, L } from "@/components/t";
 
-export const generateMetadata = (): Promise<Metadata> => pageMeta({ title: "Hakkımızda" }, { title: "About us" });
+export const generateMetadata = (): Promise<Metadata> => pageMeta({ title: "Hakkımızda" }, { title: "About us" }, "hakkimizda");
 
 export default function AboutPage() {
   return (

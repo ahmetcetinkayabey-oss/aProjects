@@ -16,6 +16,7 @@ export const generateMetadata = (): Promise<Metadata> =>
       title: "Facilities",
       description: "An Olympic indoor swimming pool, FIFA-standard football pitches, curling and ice halls, an athletics track, judo and wrestling halls, ski and ski-jumping facilities: one centre at 2,000 m in Palandöken.",
     },
+    "tesisler",
   );
 
 export default async function FacilitiesPage() {

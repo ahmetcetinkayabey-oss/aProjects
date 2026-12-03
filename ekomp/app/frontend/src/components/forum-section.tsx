@@ -11,7 +11,6 @@ const THEMES: DictKey[] = [
   "forum.theme.destination",
   "forum.theme.camp",
   "forum.theme.operators",
-  "forum.theme.b2b",
 ];
 
 /** Ana sayfaya gömülü Forum 2027 bölümü: görsel tüm bölümü kaplar (ayrı menü sekmesi yok). */

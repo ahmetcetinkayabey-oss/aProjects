@@ -10,9 +10,9 @@ const IMAGE_BY_SLUG: Record<string, string> = {
   "atletizm-kros": "/images/atletizm-pist.jpg",
   "salon-sporlari": "/images/salon-erzurum.jpg",
   "judo-salonu": "/images/judo.jpg",
-  "kayak-snowboard": "/images/kayak-palandoken.jpg",
+  "kayak-snowboard": "/images/kayak-merkezi.jpg",
   "kayakla-atlama": "/images/atlama-kuleleri-kis.jpg",
-  "buz-hokeyi-pateni": "/images/buz-arenasi-erzurum.jpg",
+  "buz-hokeyi-pateni": "/images/buz-arenasi-erzurum-hd.jpg",
 };
 
 export type GalleryImage = { src: string; tr: string; en: string };
@@ -34,6 +34,11 @@ const GALLERY_BY_SLUG: Record<string, GalleryImage[]> = {
     { src: "/images/futbol-6.jpg", tr: "Yamaca kademeli yerleştirilmiş sahalar", en: "Pitches terraced into the slope" },
     { src: "/images/futbol-7.jpg", tr: "Karlı zirvelerin eteğinde futbol sahaları", en: "Football pitches below snow-capped peaks" },
   ],
+  "buz-curling-arenasi": [
+    { src: "/images/curling-salonu.jpg", tr: "Curling salonunun dış cephesi", en: "Exterior of the curling hall" },
+  ],
+  "buz-hokeyi-pateni": [
+  ],
   "dovus-sporlari-tohm": [
     { src: "/images/judo.jpg", tr: "Judo müsabakasından bir an", en: "A moment from a judo match" },
   ],
@@ -44,12 +49,8 @@ const GALLERY_BY_SLUG: Record<string, GalleryImage[]> = {
     { src: "/images/guresler-minder.jpg", tr: "Minder üzerinde güreş müsabakası", en: "A wrestling bout on the mat" },
   ],
   "kayak-snowboard": [
-    { src: "/images/kayak-teleferik-pist.jpg", tr: "Teleferik hattı ve kayakçılarla dolu pistler", en: "The gondola line and slopes full of skiers" },
-    { src: "/images/kayak-pist-istasyon.jpg", tr: "Telesiyej istasyonu ve pist başı", en: "Chairlift station and the foot of the slopes" },
-    { src: "/images/kayak-merkezi.jpg", tr: "Pist başındaki konaklama ve hizmet binaları", en: "Lodging and service buildings at the foot of the slopes" },
     { src: "/images/kayak-pist.jpg", tr: "Karla kaplı yamaçlar ve çam ağaçları", en: "Snow-covered slopes and pine trees" },
     { src: "/images/palandoken-yaz-teleferik.jpg", tr: "Yazın Palandöken: teleferik hattı ve vadi", en: "Palandöken in summer: the gondola line and valley" },
-    { src: "/images/palandoken-yaz-vadi.jpg", tr: "Yazın Palandöken: yamaçlar ve pist başındaki binalar", en: "Palandöken in summer: the slopes and buildings at the foot of the runs" },
   ],
   "kayakla-atlama": [
     { src: "/images/atlama-kuleleri-kiremitlik.jpg", tr: "Atlama kuleleri ve rampa, yaz görünümü", en: "Ski jumping towers and in-run, summer view" },

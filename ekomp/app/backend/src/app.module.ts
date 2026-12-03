@@ -9,6 +9,7 @@ import { ForumModule } from './forum/forum.module.js';
 import { FeedbackModule } from './feedback/feedback.module.js';
 import { ReservationsModule } from './reservations/reservations.module.js';
 import { ContentModule } from './content/content.module.js';
+import { HotelsModule } from './hotels/hotels.module.js';
 import { IdentityModule } from './identity/identity.module.js';
 import { SchedulingModule } from './scheduling/scheduling.module.js';
 import { isProductionDatabase } from './common/database-driver.js';
@@ -50,6 +51,7 @@ import { MIGRATIONS } from './migrations/index.js';
     ForumModule,
     FeedbackModule,
     ContentModule,
+    HotelsModule,
     AdminSessionModule,
     IdentityModule,
     // Kaynak/müsaitlik uçları PostgreSQL'e özgüdür (tstzrange, trigger); geliştirme SQLite'ında kaydedilmez.

@@ -6,6 +6,7 @@ export const NAV_LINKS: { href: string; label: string; key: DictKey }[] = [
   { href: "/tesisler", label: "Tesisler", key: "nav.facilities" },
   { href: "/haberler", label: "Haberler", key: "nav.news" },
   { href: "/forum", label: "Forum 2027", key: "nav.forum" },
+  { href: "/atf", label: "ATF World", key: "nav.atf" },
   { href: "/rezervasyon", label: "Rezervasyon", key: "nav.reserve" },
 ];
 
@@ -100,3 +101,8 @@ export const NEWS_ITEMS: NewsItem[] = [
     image: "/images/gallery-antreman.jpg",
   },
 ];
+
+/** Yönetim panelinde "menüde gizle" işaretlenmiş (1) bağlantıları ayıklar. Ana sayfa asla gizlenmez. */
+export function visibleNavLinks(c: (key: string) => string, links: typeof NAV_LINKS = NAV_LINKS) {
+  return links.filter((l) => l.href === "/" || c(`menu.hide.${l.href.slice(1)}`).trim() !== "1");
+}

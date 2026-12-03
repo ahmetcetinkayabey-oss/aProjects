@@ -12,6 +12,17 @@ export class SiteContent {
   @Column({ type: 'text', nullable: true })
   en?: string | null;
 
+  /** false: yalnızca taslak var, sitede henüz yayında değil (tr/en boştur). */
+  @Column({ default: true })
+  published!: boolean;
+
+  /** Yayındaki metnin üstünde bekleyen, henüz yayınlanmamış taslak. */
+  @Column({ type: 'text', nullable: true })
+  draftTr?: string | null;
+
+  @Column({ type: 'text', nullable: true })
+  draftEn?: string | null;
+
   @UpdateDateColumn()
   updatedAt!: Date;
 }

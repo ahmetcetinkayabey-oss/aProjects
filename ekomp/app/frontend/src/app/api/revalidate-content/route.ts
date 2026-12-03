@@ -17,6 +17,7 @@ export async function POST(request: Request) {
   }
   if (!ok) return NextResponse.json({ ok: false }, { status: 401 });
   revalidateTag("content", { expire: 0 });
+  revalidateTag("hotels", { expire: 0 });
   revalidatePath("/", "layout");
   return NextResponse.json({ ok: true });
 }

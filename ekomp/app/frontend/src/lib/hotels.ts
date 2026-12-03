@@ -42,6 +42,10 @@ export interface Hotel {
   mapQuery: string;
   /** Panoramik kapak fotoğrafında odaklanılacak nokta. */
   focus?: string;
+  /** Kapak fotoğrafı (panelden yüklenebilir); boşsa /images/oteller/<slug>.jpg. */
+  cover?: string;
+  /** ATF sayfasındaki filtre için: pist/kış oteli, kamp oteli ya da ikisi. Panelden değiştirilebilir. */
+  category?: "ski" | "camp" | "both";
   tagline: Bi;
   about: Bi[];
   facts: { icon: string; label: Bi; value: Bi }[];
@@ -70,6 +74,7 @@ export const HOTELS: Hotel[] = [
     whatsapp: "905496350202",
     address: b("Yunus Emre Mah. Kayak Tesisleri Sokak No:3, Palandöken / Erzurum", "Yunus Emre Mah. Kayak Tesisleri Sokak No:3, Palandöken / Erzurum"),
     mapQuery: "Palan Hotel Ski & Convention Resort Palandöken Erzurum",
+    category: "ski",
     tagline: b("Palandöken Dağı'nın eteklerinde, pistlere 3 dakika yürüme mesafesinde kayak ve kongre oteli.", "A ski and convention hotel at the foot of Mount Palandöken, a 3-minute walk from the slopes."),
     about: [
       b(
@@ -180,7 +185,14 @@ export const HOTELS: Hotel[] = [
       },
     ],
     gallery: [
+      img(PALAN, "dis-gorsel"),
+      img(PALAN, "dis-gorsel-2"),
       img(PALAN, "standart-oda-2"),
+      img(PALAN, "standart-oda-3"),
+      img(PALAN, "standart-oda-4"),
+      img(PALAN, "standart-oda-5"),
+      img(PALAN, "restoran-salon"),
+      img(PALAN, "bar"),
       img(PALAN, "ana-restoran"),
       img(PALAN, "kapali-havuz"),
       img(PALAN, "sauna"),
@@ -203,6 +215,7 @@ export const HOTELS: Hotel[] = [
     address: b("Palandöken Kayak Merkezi, Erzurum", "Palandöken Ski Resort, Erzurum"),
     mapQuery: "Sway Hotels Palandöken Erzurum",
     focus: "55% 50%",
+    category: "ski",
     tagline: b("Pistlere doğrudan çıkışı, geniş spa ve fitness alanıyla Snowplus markalı kayak oteli.", "A ski hotel under the Snowplus brand with direct slope access and a large spa and fitness area."),
     about: [
       b(
@@ -316,6 +329,7 @@ export const HOTELS: Hotel[] = [
     address: b("Yunusemre, Kayak Yolu Üzeri, 25070 Palandöken / Erzurum", "Yunusemre, Kayak Yolu Üzeri, 25070 Palandöken / Erzurum"),
     mapQuery: "Polat Palandöken Resort Hotel Erzurum",
     focus: "45% 50%",
+    category: "both",
     tagline: b("Kayak pistlerine yakın, 950 kişiye kadar toplantı kapasitesi ve yüksek irtifa kamplarına yönelik olanaklarla resort otel.", "A resort hotel close to the slopes, with meeting space for up to 950 people and facilities for high-altitude camps."),
     about: [
       b(
@@ -454,7 +468,25 @@ export const HOTELS: Hotel[] = [
         images: [img(POLAT, "lobi")],
       },
     ],
-    gallery: [img(POLAT, "banyo"), img(POLAT, "kestane-restaurant"), img(POLAT, "secret-bar"), img(POLAT, "kapali-havuz"), img(POLAT, "lobi"), img(POLAT, "spa-odasi")],
+    gallery: [
+      img(POLAT, "king-yatak"),
+      img(POLAT, "king-salon"),
+      img(POLAT, "dubleks-yatak"),
+      img(POLAT, "banyo"),
+      img(POLAT, "kestane-restaurant"),
+      img(POLAT, "kestane-2"),
+      img(POLAT, "kestane-3"),
+      img(POLAT, "secret-bar"),
+      img(POLAT, "bar-salon"),
+      img(POLAT, "lounge"),
+      img(POLAT, "somine-lounge"),
+      img(POLAT, "kafe"),
+      img(POLAT, "kafe-2"),
+      img(POLAT, "kapali-havuz"),
+      img(POLAT, "spa-odasi"),
+      img(POLAT, "lobi"),
+      img(POLAT, "cocuk-oyun"),
+    ],
   },
 
   // ───────────────────────── SNOWDORA ─────────────────────────
@@ -467,6 +499,9 @@ export const HOTELS: Hotel[] = [
     email: "info@snowdora.com",
     address: b("Yunus Emre Mah. Palandöken Kayak Merkezi, Snowdora Hotel, Erzurum", "Yunus Emre Mah. Palandöken Ski Resort, Snowdora Hotel, Erzurum"),
     mapQuery: "Snowdora Hotel Palandöken Erzurum",
+    category: "ski",
+    cover: img(SNOW, "bungalov-gece"),
+    focus: "30% 75%",
     tagline: b("Pistlere 100 metre mesafede; standart oda, süit ve ahşap bungalovlarıyla aile dostu kayak oteli.", "A family-friendly ski hotel 100 metres from the slopes, with standard rooms, suites and wooden bungalows."),
     about: [
       b(
@@ -542,7 +577,7 @@ export const HOTELS: Hotel[] = [
         images: [img(SNOW, "balo-salonu")],
       },
     ],
-    gallery: [img(SNOW, "bungalov-gece"), img(SNOW, "kapsul-evler"), img(SNOW, "standart-oda-2"), img(SNOW, "restoran"), img(SNOW, "kafe"), img(SNOW, "cam-koridor"), img(SNOW, "balo-salonu")],
+    gallery: [img(SNOW, "bungalov-gece"), img(SNOW, "kapsul-evler"), img(SNOW, "standart-oda-2"), img(SNOW, "deluxe-oda"), img(SNOW, "restoran"), img(SNOW, "kafe"), img(SNOW, "cam-koridor"), img(SNOW, "balo-salonu")],
   },
 ];
 
@@ -551,4 +586,4 @@ export function getHotel(slug: string): Hotel | undefined {
 }
 
 /** Otel kartında kullanılan kapak fotoğrafı. */
-export const hotelCover = (slug: string) => `/images/oteller/${slug}.jpg`;
+export const hotelCover = (slug: string, cover?: string) => cover || `/images/oteller/${slug}.jpg`;

@@ -1,4 +1,5 @@
 import type { DictKey } from "./dictionary";
+import { INLINE_TEXT_GROUPS } from "./inline-texts.generated";
 
 /**
  * Yönetim panelinden değiştirilebilen site metinleri (tek kaynak).
@@ -27,7 +28,7 @@ export interface ContentGroup {
   fields: ContentField[];
 }
 
-export const CONTENT_GROUPS: ContentGroup[] = [
+const BASE_GROUPS: ContentGroup[] = [
   {
     id: "home-hero",
     title: "Ana sayfa · Üst görsel alanı",
@@ -239,7 +240,85 @@ export const CONTENT_GROUPS: ContentGroup[] = [
       { key: "footer.help", label: "Yardım sütunu başlığı", tr: "Yardıma mı ihtiyacınız var?", en: "Need assistance?" },
     ],
   },
+  {
+    id: "site-settings",
+    title: "Site ayarları · İletişim ve sosyal medya",
+    description: "Alt bilgide ve arama motoru verisinde görünür. Boş bırakılan alan hiçbir yerde gösterilmez. Bağlantılar https:// ile başlamalıdır.",
+    path: "/#footer",
+    fields: [
+      { key: "site.contact.email", label: "E-posta adresi", tr: "", hint: "Örn. info@alanadi.com" },
+      { key: "site.contact.phone", label: "Telefon", tr: "", hint: "Örn. +90 442 000 00 00" },
+      { key: "site.social.instagram", label: "Instagram bağlantısı", tr: "", hint: "https://instagram.com/..." },
+      { key: "site.social.facebook", label: "Facebook bağlantısı", tr: "", hint: "https://facebook.com/..." },
+      { key: "site.social.youtube", label: "YouTube bağlantısı", tr: "", hint: "https://youtube.com/..." },
+      { key: "site.social.x", label: "X (Twitter) bağlantısı", tr: "", hint: "https://x.com/..." },
+    ],
+  },
+  {
+    id: "menu",
+    title: "Menü",
+    description: "Üst menü ve alt bilgideki sayfa bağlantılarının yazıları ve görünürlüğü.",
+    path: "/",
+    fields: [
+      { key: "nav.home", label: "Ana Sayfa · menü yazısı", dict: "nav.home" },
+      { key: "nav.about", label: "Hakkımızda · menü yazısı", dict: "nav.about" },
+      { key: "nav.facilities", label: "Tesisler · menü yazısı", dict: "nav.facilities" },
+      { key: "nav.news", label: "Haberler · menü yazısı", dict: "nav.news" },
+      { key: "nav.forum", label: "Forum 2027 · menü yazısı", dict: "nav.forum" },
+      { key: "nav.atf", label: "ATF World · menü yazısı", dict: "nav.atf" },
+      { key: "nav.reserve", label: "Rezervasyon · menü yazısı", dict: "nav.reserve" },
+      { key: "menu.hide.hakkimizda", label: "Hakkımızda · menüde gizle", tr: "", hint: "Gizlemek için 1 yazın; boş bırakırsanız görünür. Sayfa adresi çalışmaya devam eder." },
+      { key: "menu.hide.tesisler", label: "Tesisler · menüde gizle", tr: "", hint: "Gizlemek için 1 yazın; boş bırakırsanız görünür. Sayfa adresi çalışmaya devam eder." },
+      { key: "menu.hide.haberler", label: "Haberler · menüde gizle", tr: "", hint: "Gizlemek için 1 yazın; boş bırakırsanız görünür. Sayfa adresi çalışmaya devam eder." },
+      { key: "menu.hide.forum", label: "Forum 2027 · menüde gizle", tr: "", hint: "Gizlemek için 1 yazın; boş bırakırsanız görünür. Sayfa adresi çalışmaya devam eder." },
+      { key: "menu.hide.atf", label: "ATF World · menüde gizle", tr: "", hint: "Gizlemek için 1 yazın; boş bırakırsanız görünür. Sayfa adresi çalışmaya devam eder." },
+      { key: "menu.hide.rezervasyon", label: "Rezervasyon · menüde gizle", tr: "", hint: "Gizlemek için 1 yazın; boş bırakırsanız görünür. Sayfa adresi çalışmaya devam eder." },
+    ],
+  },
+  {
+    id: "seo",
+    title: "Arama motoru (SEO)",
+    description: "Sayfaların Google ve paylaşım önizlemelerindeki başlık ve açıklamaları. Boş bırakılan alan koddaki varsayılanı kullanır.",
+    path: "/",
+    fields: [
+      { key: "seo.home.title", label: "Ana sayfa · arama başlığı", tr: "", en: "", hint: "Google'da görünen başlık (50-60 karakter). Boşsa varsayılan kullanılır." },
+      { key: "seo.home.desc", label: "Ana sayfa · arama açıklaması", tr: "", en: "", multiline: true, hint: "Google'da başlığın altında görünen açıklama (120-160 karakter). Boşsa varsayılan kullanılır." },
+      { key: "seo.hakkimizda.title", label: "Hakkımızda · arama başlığı", tr: "", en: "", hint: "Google'da görünen başlık (50-60 karakter). Boşsa varsayılan kullanılır." },
+      { key: "seo.hakkimizda.desc", label: "Hakkımızda · arama açıklaması", tr: "", en: "", multiline: true, hint: "Google'da başlığın altında görünen açıklama (120-160 karakter). Boşsa varsayılan kullanılır." },
+      { key: "seo.tesisler.title", label: "Tesisler · arama başlığı", tr: "", en: "", hint: "Google'da görünen başlık (50-60 karakter). Boşsa varsayılan kullanılır." },
+      { key: "seo.tesisler.desc", label: "Tesisler · arama açıklaması", tr: "", en: "", multiline: true, hint: "Google'da başlığın altında görünen açıklama (120-160 karakter). Boşsa varsayılan kullanılır." },
+      { key: "seo.haberler.title", label: "Haberler · arama başlığı", tr: "", en: "", hint: "Google'da görünen başlık (50-60 karakter). Boşsa varsayılan kullanılır." },
+      { key: "seo.haberler.desc", label: "Haberler · arama açıklaması", tr: "", en: "", multiline: true, hint: "Google'da başlığın altında görünen açıklama (120-160 karakter). Boşsa varsayılan kullanılır." },
+      { key: "seo.atf.title", label: "ATF World · arama başlığı", tr: "", en: "", hint: "Google'da görünen başlık (50-60 karakter). Boşsa varsayılan kullanılır." },
+      { key: "seo.atf.desc", label: "ATF World · arama açıklaması", tr: "", en: "", multiline: true, hint: "Google'da başlığın altında görünen açıklama (120-160 karakter). Boşsa varsayılan kullanılır." },
+      { key: "seo.rezervasyon.title", label: "Rezervasyon · arama başlığı", tr: "", en: "", hint: "Google'da görünen başlık (50-60 karakter). Boşsa varsayılan kullanılır." },
+      { key: "seo.rezervasyon.desc", label: "Rezervasyon · arama açıklaması", tr: "", en: "", multiline: true, hint: "Google'da başlığın altında görünen açıklama (120-160 karakter). Boşsa varsayılan kullanılır." },
+    ],
+  },
+  {
+    id: "home-slider",
+    title: "Ana sayfa · Üst görsel slaytı",
+    description: "Ana sayfanın en üstünde dönen görseller (6 yere kadar). Görsel yüklemek için önce Medya Kütüphanesi'ni kullanın.",
+    path: "/",
+    fields: [
+      { key: "hero.slide.1.src", label: "1. görsel · adres", tr: "/images/hero-palandoken.jpg", hint: "Başka görsel için Medya Kütüphanesi'nden kopyaladığınız adresi yapıştırın. Görseli göstermemek için - yazın." },
+      { key: "hero.slide.1.alt", label: "1. görsel · açıklama (erişilebilirlik)", tr: "Kamp merkezi ve Palandöken dağları", en: "The camp centre and the Palandöken mountains" },
+      { key: "hero.slide.2.src", label: "2. görsel · adres", tr: "/images/gallery-drone-closeup.jpg", hint: "Başka görsel için Medya Kütüphanesi'nden kopyaladığınız adresi yapıştırın. Görseli göstermemek için - yazın." },
+      { key: "hero.slide.2.alt", label: "2. görsel · açıklama (erişilebilirlik)", tr: "Kamp merkezinin futbol sahaları", en: "Football pitches at the camp centre" },
+      { key: "hero.slide.3.src", label: "3. görsel · adres", tr: "/images/gallery-golden-hour-action.jpg", hint: "Başka görsel için Medya Kütüphanesi'nden kopyaladığınız adresi yapıştırın. Görseli göstermemek için - yazın." },
+      { key: "hero.slide.3.alt", label: "3. görsel · açıklama (erişilebilirlik)", tr: "Gün batımında antrenman sahaları", en: "Training pitches at sunset" },
+      { key: "hero.slide.4.src", label: "4. görsel · adres", tr: "/images/gallery-mountain-backdrop.jpg", hint: "Başka görsel için Medya Kütüphanesi'nden kopyaladığınız adresi yapıştırın. Görseli göstermemek için - yazın." },
+      { key: "hero.slide.4.alt", label: "4. görsel · açıklama (erişilebilirlik)", tr: "Palandöken zirveleri", en: "Palandöken peaks" },
+      { key: "hero.slide.5.src", label: "5. görsel · adres", tr: "", hint: "İsteğe bağlı ek görsel: Medya Kütüphanesi'nden kopyaladığınız adresi yapıştırın. Boşsa gösterilmez." },
+      { key: "hero.slide.5.alt", label: "5. görsel · açıklama (erişilebilirlik)", tr: "", en: "" },
+      { key: "hero.slide.6.src", label: "6. görsel · adres", tr: "", hint: "İsteğe bağlı ek görsel: Medya Kütüphanesi'nden kopyaladığınız adresi yapıştırın. Boşsa gösterilmez." },
+      { key: "hero.slide.6.alt", label: "6. görsel · açıklama (erişilebilirlik)", tr: "", en: "" },
+    ],
+  },
 ];
+
+/** Elle tanımlı gruplar + koddaki sabit metinlerden otomatik üretilen gruplar. */
+export const CONTENT_GROUPS: ContentGroup[] = [...BASE_GROUPS, ...INLINE_TEXT_GROUPS];
 
 export const CONTENT_FIELDS: Record<string, ContentField> = Object.fromEntries(
   CONTENT_GROUPS.flatMap((g) => g.fields).map((f) => [f.key, f]),

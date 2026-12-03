@@ -58,3 +58,14 @@ export class AiTextDto {
   @MaxLength(12000)
   text!: string;
 }
+
+export class AiReviewDto {
+  @IsString()
+  @MaxLength(200)
+  name!: string;
+
+  @IsString()
+  @MinLength(1)
+  @MaxLength(60000)
+  code!: string;
+}
