@@ -222,13 +222,6 @@ export default function HotelsAdminPage() {
               <Field label="E-posta" hint="Boş bırakılırsa gösterilmez.">
                 <input className={inputClass} value={draft.email ?? ""} onChange={(e) => patch({ email: e.target.value })} />
               </Field>
-              <Field label="ATF sayfası kategorisi" hint="ATF sayfasındaki filtrede hangi başlık altında görüneceği.">
-                <select className={inputClass} value={draft.category ?? "ski"} onChange={(e) => patch({ category: e.target.value as "ski" | "camp" | "both" })}>
-                  <option value="ski">Pist ve kış oteli</option>
-                  <option value="camp">Yüksek irtifa / spor kampı</option>
-                  <option value="both">Her ikisi</option>
-                </select>
-              </Field>
               <Field label="Harita arama metni" hint="Google Haritalar'da aranacak ifade.">
                 <input className={inputClass} value={draft.mapQuery} onChange={(e) => patch({ mapQuery: e.target.value })} />
               </Field>

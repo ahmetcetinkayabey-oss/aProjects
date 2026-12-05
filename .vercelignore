@@ -1,0 +1,16 @@
+/*
+!/vercel.json
+!/ekomp
+/ekomp/*
+!/ekomp/app
+**/node_modules
+/ekomp/app/frontend/.next
+/ekomp/app/backend/dist
+/ekomp/app/backend/uploads
+/ekomp/app/backend/data
+**/.env
+**/.env.*
+**/*.log
+**/*.tsbuildinfo
+**/*.sqlite
+**/.vercel

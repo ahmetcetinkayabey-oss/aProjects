@@ -23,7 +23,7 @@ export function ForumSection() {
       className="relative flex min-h-svh w-full items-center overflow-hidden bg-ink px-margin-mobile py-24 text-white md:px-margin md:py-32"
     >
       <OptImg sizes="100vw"
-        src="/images/gallery-mountain-backdrop.jpg"
+        src="/images/kayak-gece.jpg"
         alt=""
         aria-hidden
         className="absolute inset-0 h-full w-full object-cover"

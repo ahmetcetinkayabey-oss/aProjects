@@ -44,7 +44,7 @@ export interface Hotel {
   focus?: string;
   /** Kapak fotoğrafı (panelden yüklenebilir); boşsa /images/oteller/<slug>.jpg. */
   cover?: string;
-  /** ATF sayfasındaki filtre için: pist/kış oteli, kamp oteli ya da ikisi. Panelden değiştirilebilir. */
+  /** pist/kış oteli, kamp oteli ya da ikisi. Panelden değiştirilebilir. */
   category?: "ski" | "camp" | "both";
   tagline: Bi;
   about: Bi[];

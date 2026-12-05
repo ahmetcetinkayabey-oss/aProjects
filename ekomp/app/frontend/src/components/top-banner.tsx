@@ -32,7 +32,6 @@ const SUB_TITLES: Record<string, string | DictKey> = {
   "/tesisler": "nav.facilities",
   "/haberler": "nav.news",
   "/rezervasyon": "nav.reserve",
-  "/atf": "nav.atf",
 };
 
 export function TopBanner() {
